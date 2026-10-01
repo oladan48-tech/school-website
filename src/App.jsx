@@ -1,4 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
+import student1 from './assets/Student1.jpg';
+import student2 from './assets/Student2.jpg';
+import student3 from './assets/Student3.jpg';
+import student4 from './assets/Student4.jpg';
+import logo from './assets/luciana-logo.png';
+import PACCardRetrieval from './components/PACCardRetrieval';
+import ResultModal from './components/ResultModal';   // ← NEW
 
 // ---------------------- Custom Hook: Intersection Observer ----------------------
 function useInView(options = {}) {
@@ -9,7 +16,7 @@ function useInView(options = {}) {
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setInView(true);
-        observer.unobserve(entry.target); // animate only once
+        observer.unobserve(entry.target);
       }
     }, options);
     if (ref.current) observer.observe(ref.current);
@@ -51,7 +58,6 @@ function ImageCarousel({ images }) {
           />
         </div>
       ))}
-      {/* Dot indicators */}
       <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
         {images.map((_, idx) => (
           <button
@@ -72,10 +78,7 @@ function ImageCarousel({ images }) {
 function FadeInUp({ children, className = '' }) {
   const [ref, inView] = useInView({ threshold: 0.2 });
   return (
-    <div
-      ref={ref}
-      className={`fade-in-up ${inView ? 'visible' : ''} ${className}`}
-    >
+    <div ref={ref} className={`fade-in-up ${inView ? 'visible' : ''} ${className}`}>
       {children}
     </div>
   );
@@ -84,6 +87,7 @@ function FadeInUp({ children, className = '' }) {
 // ---------------------- Main App ----------------------
 export default function App() {
   const [scrolled, setScrolled] = useState(false);
+  const [showResultModal, setShowResultModal] = useState(false);   // ← NEW
 
   // ---------- Header scroll effect ----------
   useEffect(() => {
@@ -93,17 +97,12 @@ export default function App() {
   }, []);
 
   // ---------- Contact form state (includes file) ----------
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [file, setFile] = useState(null);
   const [dragOver, setDragOver] = useState(false);
   const [uploadStatus, setUploadStatus] = useState('');
 
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleFileChange = (e) => {
     if (e.target.files[0]) setFile(e.target.files[0]);
@@ -117,23 +116,14 @@ export default function App() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // Simulate file upload
     setUploadStatus('Uploading...');
     setTimeout(() => {
       setUploadStatus('✅ Document attached successfully!');
-      // Reset after 3 sec
       setTimeout(() => setUploadStatus(''), 3000);
     }, 1500);
   };
 
-  // ---------- Student images (random black students) ----------
-  const studentImages = [
-    'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1509062522246-3755977927d7?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-    'https://images.unsplash.com/photo-1543165796-5426273eaab3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-  ];
+  const studentImages = [student1, student2, student3, student4];
 
   // ---------- Smooth scroll for anchor links ----------
   useEffect(() => {
@@ -167,27 +157,27 @@ export default function App() {
         .animate-float {
           animation: float 4s ease-in-out infinite;
         }
-        .drop-zone {
-          transition: border-color 0.2s, background-color 0.2s;
-        }
-        .drop-zone.drag-over {
-          border-color: #1e3a8a;
-          background-color: #eff6ff;
-        }
+        .drop-zone { transition: border-color 0.2s, background-color 0.2s; }
+        .drop-zone.drag-over { border-color: #1e3a8a; background-color: #eff6ff; }
       `}</style>
 
       {/* ====== Header ====== */}
       <header
         className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-white/90 backdrop-blur-md shadow-md py-3'
-            : 'bg-white py-5'
+          scrolled ? 'bg-white/90 backdrop-blur-md shadow-md py-3' : 'bg-white py-5'
         }`}
       >
         <div className="container mx-auto px-6 flex justify-between items-center">
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight bg-gradient-to-r from-blue-900 to-indigo-700 bg-clip-text text-transparent">
-            LUCIANA<br />COLLEGE
-          </h1>
+          <div className="flex items-center gap-3">
+            <img
+              src={logo}
+              alt="Luciana College Logo"
+              className="h-12 w-12 md:h-14 md:w-14 object-cover rounded-full shadow-md"
+            />
+            <h1 className="text-3xl md:text-4xl font-black tracking-tight bg-gradient-to-r from-blue-900 to-indigo-700 bg-clip-text text-transparent leading-tight">
+              LUCIANA<br />COLLEGE
+            </h1>
+          </div>
           <nav className="hidden md:flex space-x-8 font-medium text-slate-700">
             <a href="#home" className="hover:text-blue-800 transition">Home</a>
             <a href="#about" className="hover:text-blue-800 transition">About</a>
@@ -198,13 +188,9 @@ export default function App() {
         </div>
       </header>
 
-      {/* ====== Hero Section (with carousel) ====== */}
-      <section
-        id="home"
-        className="pt-32 pb-20 md:pt-40 bg-gradient-to-b from-blue-50 to-white"
-      >
+      {/* ====== Hero Section ====== */}
+      <section id="home" className="pt-32 pb-20 md:pt-40 bg-gradient-to-b from-blue-50 to-white">
         <div className="container mx-auto px-6 flex flex-col md:flex-row items-center gap-12">
-          {/* Left content */}
           <FadeInUp className="flex-1 text-center md:text-left">
             <h2 className="text-4xl md:text-5xl font-extrabold text-slate-800 leading-tight">
               Building Future <span className="text-blue-900">Leaders</span>
@@ -213,10 +199,9 @@ export default function App() {
               Quality education & modern digital learning for every child.
             </p>
             <div className="mt-8 flex flex-col items-center md:items-start gap-3">
-              <a
-                href="https://69df8cffe7184106bdf21915--acatool.netlify.app/"
-                target="_blank"
-                rel="noopener noreferrer"
+              {/* CHANGED: opens the Result Modal instead of redirecting */}
+              <button
+                onClick={() => setShowResultModal(true)}
                 className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white bg-blue-900 rounded-full overflow-hidden shadow-lg transition-all duration-300 hover:shadow-2xl hover:scale-105"
               >
                 <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-blue-700 to-indigo-700 opacity-0 group-hover:opacity-100 transition-opacity"></span>
@@ -224,24 +209,38 @@ export default function App() {
                   📊 Check Result
                   <span className="group-hover:translate-x-1 transition-transform">→</span>
                 </span>
-              </a>
+              </button>
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-3 w-3 rounded-full bg-green-500 animate-pulse"></span>
                 <span className="text-sm text-slate-500">
-                  Follow above link and enter you school ID and PAC code
+                  Access codes allow parents to link their child's profile. Each code is unique to one student and expires after 90 days
                 </span>
               </div>
             </div>
           </FadeInUp>
 
-          {/* Right image carousel */}
           <FadeInUp className="flex-1 w-full">
             <ImageCarousel images={studentImages} />
           </FadeInUp>
         </div>
       </section>
 
-      {/* ====== Quick Stats (with scroll animation) ====== */}
+      {/* ====== PAC Card Retrieval Section ====== */}
+      <section id="pac-card" className="py-16 bg-gradient-to-r from-blue-50 to-indigo-50">
+        <div className="container mx-auto px-6">
+          <FadeInUp>
+            <h2 className="text-3xl font-bold text-center mb-4 text-slate-800">
+              🔑 Get Your Digital PAC Card
+            </h2>
+            <p className="text-center text-slate-500 mb-10 max-w-xl mx-auto">
+              No need to wait for a WhatsApp message. Retrieve your access card instantly using your child's Student ID.
+            </p>
+          </FadeInUp>
+          <PACCardRetrieval />
+        </div>
+      </section>
+
+      {/* ====== Quick Stats ====== */}
       <section id="about" className="py-16 bg-white">
         <div className="container mx-auto px-6">
           <FadeInUp>
@@ -292,7 +291,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* ====== Gallery / More Student Images ====== */}
+      {/* ====== Gallery ====== */}
       <section id="gallery" className="py-16 bg-white">
         <div className="container mx-auto px-6">
           <FadeInUp>
@@ -306,66 +305,43 @@ export default function App() {
         </div>
       </section>
 
-      {/* ====== Contact Section with File Attachment ====== */}
+      {/* ====== Contact Section ====== */}
       <section id="contact" className="py-16 bg-slate-50">
         <div className="container mx-auto px-6 max-w-2xl">
           <FadeInUp>
             <h2 className="text-3xl font-bold text-center mb-4 text-slate-800">
-              Get In Touch
+              Admission In Progress
             </h2>
             <p className="text-center text-slate-500 mb-10">
-              Have questions? Drop us a message. You can also attach a document.
+              Fill the below form to apply.
             </p>
           </FadeInUp>
           <FadeInUp>
             <form onSubmit={handleSubmit} className="space-y-6 bg-white p-8 rounded-2xl shadow-lg">
-              {/* Name */}
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Full Name
-                </label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
                 <input
-                  type="text"
-                  name="name"
-                  required
-                  value={form.name}
-                  onChange={handleChange}
-                  placeholder="John Doe"
+                  type="text" name="name" required value={form.name}
+                  onChange={handleChange} placeholder="John Doe"
                   className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                 />
               </div>
-              {/* Email */}
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Email Address
-                </label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
                 <input
-                  type="email"
-                  name="email"
-                  required
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder="you@example.com"
+                  type="email" name="email" required value={form.email}
+                  onChange={handleChange} placeholder="you@example.com"
                   className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                 />
               </div>
-              {/* Message */}
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">
-                  Message
-                </label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Message</label>
                 <textarea
-                  name="message"
-                  rows="4"
-                  required
-                  value={form.message}
-                  onChange={handleChange}
-                  placeholder="Your message..."
+                  name="message" rows="4" required value={form.message}
+                  onChange={handleChange} placeholder="Your message..."
                   className="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
                 ></textarea>
               </div>
-
-              {/* File Upload (drag & drop) */}
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">
                   Attach Document (optional)
@@ -374,10 +350,7 @@ export default function App() {
                   className={`drop-zone border-2 border-dashed border-slate-300 rounded-xl p-6 text-center cursor-pointer transition ${
                     dragOver ? 'drag-over' : 'hover:border-blue-500'
                   }`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setDragOver(true);
-                  }}
+                  onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                   onDragLeave={() => setDragOver(false)}
                   onDrop={handleDrop}
                   onClick={() => document.getElementById('fileInput')?.click()}
@@ -388,14 +361,9 @@ export default function App() {
                       <span className="font-medium truncate max-w-xs">{file.name}</span>
                       <button
                         type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setFile(null);
-                        }}
+                        onClick={(e) => { e.stopPropagation(); setFile(null); }}
                         className="text-red-500 hover:text-red-700 ml-2"
-                      >
-                        ✕
-                      </button>
+                      >✕</button>
                     </div>
                   ) : (
                     <div className="text-slate-500">
@@ -403,16 +371,9 @@ export default function App() {
                       <p className="text-sm mt-1">or click to browse</p>
                     </div>
                   )}
-                  <input
-                    id="fileInput"
-                    type="file"
-                    className="hidden"
-                    onChange={handleFileChange}
-                  />
+                  <input id="fileInput" type="file" className="hidden" onChange={handleFileChange} />
                 </div>
               </div>
-
-              {/* Submit Button */}
               <button
                 type="submit"
                 className="w-full py-3 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-300"
@@ -420,9 +381,7 @@ export default function App() {
                 Send Message
               </button>
               {uploadStatus && (
-                <p className="text-center text-sm text-green-600 font-medium animate-pulse">
-                  {uploadStatus}
-                </p>
+                <p className="text-center text-sm text-green-600 font-medium animate-pulse">{uploadStatus}</p>
               )}
             </form>
           </FadeInUp>
@@ -432,14 +391,18 @@ export default function App() {
       {/* ====== Footer ====== */}
       <footer className="bg-slate-900 text-slate-300 py-10">
         <div className="container mx-auto px-6 text-center">
-          <p className="text-sm">
-            © 2026 Excellent Academy – All rights reserved.
-          </p>
+          <p className="text-sm">© 2026 Excellent Academy – All rights reserved.</p>
           <p className="text-xs mt-2 text-slate-500">
             📍 Isashi Street Lasu Ojo, Lagos | 📞 +234 801 234 5678 | ✉️ admin@luciana.com
           </p>
         </div>
       </footer>
+
+      {/* ====== Result Modal ====== */}
+      <ResultModal
+        isOpen={showResultModal}
+        onClose={() => setShowResultModal(false)}
+      />
     </div>
   );
 }
