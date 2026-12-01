@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ref, get } from 'firebase/database';
-import { acadevDb } from '../acaDevfirebaseConfig';
+import { acadevDb } from '../acadevFirebaseConfig';
 
 /* =====================================================================
    Types
